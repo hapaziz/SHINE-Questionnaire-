@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHINE Program Discovery Questionnaire</title>
+<style>
+  :root {
+    --primary: #1a5276;
+    --primary-light: #2980b9;
+    --accent: #e67e22;
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #2c3e50;
+    --text-light: #7f8c8d;
+    --border: #dce1e6;
+    --success: #27ae60;
+    --radius: 8px;
+    --context-bg: #eef4f9;
+    --context-border: #b8d4e8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem; }
+  header p { font-size: 0.95rem; opacity: 0.9; }
+
+  .progress-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .progress-bar .track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-bar .fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s ease; }
+  .progress-bar .label { font-size: 0.8rem; color: var(--text-light); white-space: nowrap; min-width: 8ch; text-align: right; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 1.5rem; }
+
+  .intro-card {
+    background: var(--card); border-radius: var(--radius); padding: 1.5rem;
+    margin-bottom: 1.5rem; border: 1px solid var(--border);
+    font-size: 0.92rem; color: var(--text-light);
+  }
+  .intro-card p + p { margin-top: 0.75rem; }
+
+  .section {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); margin-bottom: 1.5rem; overflow: hidden;
+  }
+  .section-header {
+    background: var(--primary); color: white;
+    padding: 1rem 1.5rem; display: flex; align-items: center; gap: 0.75rem;
+    cursor: pointer; user-select: none;
+  }
+  .section-header:hover { background: var(--primary-light); }
+  .section-header .num {
+    background: rgba(255,255,255,0.2); width: 2rem; height: 2rem;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+  }
+  .section-header h2 { font-size: 1.05rem; font-weight: 600; flex: 1; }
+  .section-header .toggle { font-size: 1.2rem; transition: transform 0.2s; }
+  .section-header.collapsed .toggle { transform: rotate(-90deg); }
+  .section-body { padding: 1.25rem 1.5rem; }
+  .section-body.hidden { display: none; }
+
+  .context-box {
+    background: var(--context-bg); border-left: 3px solid var(--context-border);
+    padding: 0.75rem 1rem; margin-bottom: 1.25rem; border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.85rem; color: var(--text);
+  }
+  .context-box strong { color: var(--primary); }
+
+  .question { margin-bottom: 1.75rem; }
+  .question:last-child { margin-bottom: 0.5rem; }
+  .question label {
+    display: block; font-weight: 600; font-size: 0.92rem;
+    margin-bottom: 0.5rem; line-height: 1.5;
+  }
+  .question label .qnum { color: var(--primary-light); margin-right: 0.25rem; }
+
+  .question textarea {
+    width: 100%; min-height: 90px; padding: 0.75rem;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-family: inherit; font-size: 0.9rem; line-height: 1.5;
+    color: var(--text); resize: vertical; transition: border-color 0.2s;
+  }
+  .question textarea:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(41,128,185,0.1); }
+  .question textarea.answered { border-left: 3px solid var(--success); }
+
+  .question input[type="text"],
+  .question input[type="email"] {
+    width: 100%; padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-family: inherit; font-size: 0.9rem; color: var(--text); transition: border-color 0.2s;
+  }
+  .question input[type="text"]:focus,
+  .question input[type="email"]:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(41,128,185,0.1); }
+
+  .sub-heading {
+    font-size: 0.95rem; color: var(--primary); font-weight: 600;
+    margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sub-heading:first-child { margin-top: 0; }
+
+  .actions {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 1.5rem; text-align: center; margin-bottom: 2rem;
+  }
+  .actions p { font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem; }
+
+  .btn-row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.7rem 1.5rem; border: none; border-radius: var(--radius);
+    font-family: inherit; font-size: 0.92rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #d35400; }
+  .btn-secondary { background: var(--primary); color: white; }
+  .btn-secondary:hover { background: var(--primary-light); }
+  .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+  .btn-outline:hover { background: var(--bg); }
+
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--text); color: white; padding: 0.75rem 1.5rem;
+    border-radius: var(--radius); font-size: 0.9rem; opacity: 0;
+    transition: all 0.3s ease; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer { text-align: center; padding: 1.5rem; color: var(--text-light); font-size: 0.8rem; }
+
+  @media (max-width: 600px) {
+    header { padding: 1.5rem 1rem; }
+    header h1 { font-size: 1.35rem; }
+    main { padding: 1rem; }
+    .section-body { padding: 1rem; }
+    .question textarea { min-height: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SHINE Program Discovery Questionnaire</h1>
+  <p>Jobs Partnership &mdash; Discovery Phase, December 2026</p>
+</header>
+
+<div class="progress-bar">
+  <div class="track"><div class="fill" id="progressFill" style="width:0%"></div></div>
+  <div class="label" id="progressLabel">0 / 0</div>
+</div>
+
+<main>
+
+<div class="intro-card">
+  <p>This questionnaire is part of the Discovery phase for the SHINE program, based on <em>SHINE: Five Principles for a Rewarding Life</em> by Kris DenBesten. Your responses will directly shape the program&rsquo;s instructional design, content structure, audience-specific paths, and technology architecture.</p>
+  <p>Many questions reference what has already been discussed and proposed. Where context is provided, please confirm, correct, or expand on it. If a question does not apply to your role, feel free to skip it or note &ldquo;N/A.&rdquo;</p>
+  <p><strong>Please complete and return by December 20, 2026.</strong></p>
+</div>
+
+<form id="questionnaireForm" autocomplete="off">
+
+<!-- Section 1: Respondent Information -->
+<div class="section" data-section="1">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">1</div>
+    <h2>Respondent Information</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="question">
+      <label>Full Name</label>
+      <input type="text" name="resp_name" placeholder="Your full name">
+    </div>
+    <div class="question">
+      <label>Title / Role</label>
+      <input type="text" name="resp_title" placeholder="Your title or role">
+    </div>
+    <div class="question">
+      <label>Organization</label>
+      <input type="text" name="resp_org" placeholder="Your organization">
+    </div>
+    <div class="question">
+      <label>Email Address</label>
+      <input type="email" name="resp_email" placeholder="Your email address">
+    </div>
+    <div class="question">
+      <label>Date</label>
+      <input type="text" name="resp_date" placeholder="MM/DD/YYYY">
+    </div>
+    <div class="question">
+      <label><span class="qnum">1.1</span> Which audience path(s) are you most closely involved with? (Check all that apply: Jobs Partnership / Healthcare Academy, LifeWorks alumni, Volunteers/Coaches, Church partners, Leader Team Nigeria, Vermeer Southeast)</label>
+      <textarea name="q1_1" placeholder="e.g., Jobs Partnership (Healthcare Academy, LifeWorks alumni, Volunteers, Church partners), Leader Team Nigeria, Vermeer Southeast"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Section 2: Program Vision and Purpose -->
+<div class="section" data-section="2">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">2</div>
+    <h2>Program Vision and Purpose</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="context-box">
+      <strong>Context:</strong> The program is framed around the idea that we are created to do good work that honors God, and SHINE is what that looks like in practice. This framing opens the program and is woven through its language rather than taught as a standalone session. JP&rsquo;s five God&rsquo;s Design for Work (GDFW) pillars &mdash; Work Has Dignity, People Are Made to Grow, Work Is Best Done Together, Character Is the Foundation, Work Is an Act of Worship &mdash; map to the five SHINE principles.
+    </div>
+    <div class="question">
+      <label><span class="qnum">2.1</span> Does the framing described above &mdash; &ldquo;we are created to do good work that honors God, and SHINE is what that looks like&rdquo; &mdash; accurately capture the program&rsquo;s opening message? What would you add, change, or emphasize?</label>
+      <textarea name="q2_1"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">2.2</span> SHINE is intended to serve as JP&rsquo;s single discipleship framework across all audiences. What does &ldquo;discipleship&rdquo; mean in this context, and how is it different from workplace training?</label>
+      <textarea name="q2_2"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">2.3</span> What should be different about a person six months after completing the SHINE program?</label>
+      <textarea name="q2_3"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">2.4</span> The book uses a four-stage career progression &mdash; Survival, Success, Significance, SHINE &mdash; as a way for participants to locate where they are now. How prominently should this progression feature in the program? Should participants self-assess against it at the start?</label>
+      <textarea name="q2_4"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">2.5</span> What aspects of the existing SHINE content and vision are essential to preserve exactly as they are?</label>
+      <textarea name="q2_5"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">2.6</span> What aspects need to evolve or improve from the current materials?</label>
+      <textarea name="q2_6"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Section 3: Audiences and Paths -->
+<div class="section" data-section="3">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">3</div>
+    <h2>Audiences and Paths</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="context-box">
+      <strong>Context:</strong> The program is built as one core curriculum with audience-specific context paths. The five principles do not change between audiences; what changes is the workplace a participant pictures, the examples they see, and the application they are asked to make. The MoU scopes three paths: Jobs Partnership (American audience), Leader Team Nigeria, and Vermeer Southeast. Within the JP path, several editions have been discussed: Healthcare Academy direct-entry, LifeWorks alumni, Volunteers/Coaches, Church congregations, and employer partners.
+    </div>
+
+    <div class="sub-heading">Jobs Partnership Path</div>
+    <div class="question">
+      <label><span class="qnum">3.1</span> Several JP use cases have been discussed: Healthcare Academy on-ramp (replacing the LifeWorks prerequisite), LifeWorks graduate continuing education, volunteer/coach formation, church partner discipleship, culture course for employer partners (like AdventHealth), and a condensed LifeWorks alternative. Which of these should the initial build prioritize, and which can come later?</label>
+      <textarea name="q3_1"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">3.2</span> For the Healthcare Academy on-ramp specifically: what must a candidate demonstrate or complete through SHINE before entering the Academy? What does AdventHealth need to see documented?</label>
+      <textarea name="q3_2"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">3.3</span> For LifeWorks alumni: what is the most critical need in the first year after graduation that SHINE should address?</label>
+      <textarea name="q3_3"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">3.4</span> For the church edition: should SHINE serve as a way for churches to build business groups or entrepreneurship programs for their congregations? If so, what would that look like?</label>
+      <textarea name="q3_4"></textarea>
+    </div>
+
+    <div class="sub-heading">Leader Team Nigeria Path</div>
+    <div class="question">
+      <label><span class="qnum">3.5</span> The existing workbook and video package is currently in active use. Before building new material, we need to understand what works, what doesn&rsquo;t, and what the current facilitator adds on his own that the materials do not cover. Has this evaluation been completed? If so, what were the findings?</label>
+      <textarea name="q3_5"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">3.6</span> Two primary Nigerian user groups have been identified: entrepreneurs (more likely to use a virtual program) and farmers (mostly instructor-led, approximately two-hour sessions). Should the digital program be built primarily for the entrepreneur audience, or should it also serve farmers and farm trainers?</label>
+      <textarea name="q3_6"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">3.7</span> There has been discussion of using the SHINE program as a barrier for entry into the Shine Network, and potentially as a basis for a recommended contractor list for businesses. How firm are these ideas, and should the program be designed to support them from the start?</label>
+      <textarea name="q3_7"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">3.8</span> Should there be a fee for the program when used by larger businesses to establish culture? If so, who would administer and collect it?</label>
+      <textarea name="q3_8"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">3.9</span> How does the Shine Pledge currently work, and how should completing the program connect to taking the Pledge and joining the Network?</label>
+      <textarea name="q3_9"></textarea>
+    </div>
+
+    <div class="sub-heading">Vermeer Southeast Path</div>
+    <div class="question">
+      <label><span class="qnum">3.10</span> The plan is for SHINE at Vermeer to be a non-required course for current employee education and to be integrated with the existing onboarding program. How does onboarding currently work, and where in the sequence would SHINE fit?</label>
+      <textarea name="q3_10"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">3.11</span> SHINE reflects Christ in the workplace. The intent is that participants do not have to change their belief system to participate, but they do need to buy into the vision and culture. Is there specific language or framing you would want used (or avoided) to communicate this clearly?</label>
+      <textarea name="q3_11"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">3.12</span> What are the Vermeer Southeast values, and how should they be mapped to the five SHINE principles within the program?</label>
+      <textarea name="q3_12"></textarea>
+    </div>
+
+    <div class="sub-heading">All Paths</div>
+    <div class="question">
+      <label><span class="qnum">3.13</span> What is the expected range of educational backgrounds and technology literacy among participants in your audience path?</label>
+      <textarea name="q3_13"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">3.14</span> Are there language, accessibility, or reading-level considerations we should design for from the start?</label>
+      <textarea name="q3_14"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Section 4: Curriculum and Content -->
+<div class="section" data-section="4">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">4</div>
+    <h2>Curriculum and Content</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="context-box">
+      <strong>Context:</strong> The program is structured as a foundation module followed by five principle modules: <strong>S</strong>erve Others (Self-Awareness), <strong>H</strong>onor God (Habits), <strong>I</strong>mprove Continually (Integrity), <strong>N</strong>avigate by Values (Navigating Relationships), <strong>E</strong>xcel in Relationships (Excellence). Each principle has an &ldquo;ignite&rdquo; quality and three sub-qualities from the book. Each module includes short-form video (2&ndash;3 min per segment), a reflection instrument, an interactive branching scenario with &ldquo;perspective reveal,&rdquo; and an application exercise.
+    </div>
+    <div class="question">
+      <label><span class="qnum">4.1</span> The five principles are currently sequenced S-H-I-N-E as in the book. Should the program follow this sequence, or is a different ordering better for certain audiences?</label>
+      <textarea name="q4_1"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">4.2</span> The book contains several practical tools: the JOY ordering (Jesus, Others, Yourself), the five-step compassion pattern (ask, listen, empathize, act, follow up), first-mile vs. second-mile thinking, and the three relationship questions (&ldquo;Can I trust you? Can I count on you? Do you care about me?&rdquo;). Which of these are most important to build as interactive components in the program?</label>
+      <textarea name="q4_2"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">4.3</span> The reflection instruments from the book &mdash; the strengths and weaknesses inventory, the thirty-day commitments, the personal and operational values capture, the self-centered vs. God-centered comparison, and the Principle Five relationship questions &mdash; will be built as interactive components that save to a participant&rsquo;s profile. Are there any to add, remove, or modify?</label>
+      <textarea name="q4_3"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">4.4</span> Each module includes a branching scenario where the participant makes decisions in a workplace situation, then replays the scenario seeing what the other person was actually thinking at each choice point. This &ldquo;perspective reveal&rdquo; approach is central to the program design. Are there specific workplace situations or dilemmas that should be featured for your audience path?</label>
+      <textarea name="q4_4"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">4.5</span> How should faith-based content be handled across the audience paths? The intent is that the message remain unmistakably rooted in Christ &mdash; not watered down for any audience &mdash; while making clear that participants do not have to change their belief system to participate. What specific language or framing guidance do you have for navigating this?</label>
+      <textarea name="q4_5"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">4.6</span> What existing video content is currently available &mdash; testimony footage from Nigeria, teaching videos, or other material &mdash; that should be integrated into the program? What additional video footage do you plan to produce?</label>
+      <textarea name="q4_6"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">4.7</span> A facilitation guide (print and digital/e-book) will be produced for group discussion use. What specific guidance do facilitators need most: session outlines, discussion questions per principle, handling difficult conversations, or something else?</label>
+      <textarea name="q4_7"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Section 5: Learning Experience and Delivery -->
+<div class="section" data-section="5">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">5</div>
+    <h2>Learning Experience and Delivery</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="context-box">
+      <strong>Context:</strong> The program is self-guided and self-paced (not cohort-based). It will be delivered through a Progressive Web App (PWA) &mdash; a participant opens a link, adds it to their home screen, and it works like an app with offline capability &mdash; plus dedicated mobile apps for Android and Apple devices and a web application for e-course delivery. For Nigeria, WhatsApp carries the network connection and reinforcement prompts alongside the app. Content is sized for phone viewing and metered data.
+    </div>
+    <div class="question">
+      <label><span class="qnum">5.1</span> While the program is self-paced, should there be recommended completion timelines or pacing expectations? If so, what timeframe seems right for each audience path?</label>
+      <textarea name="q5_1"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">5.2</span> Should the program include any synchronous components &mdash; live sessions, group meetups, mentor check-ins, or facilitated discussions &mdash; alongside the self-paced content? If so, for which audience paths?</label>
+      <textarea name="q5_2"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">5.3</span> For Nigeria: WhatsApp is currently used to communicate with the Shine Network. What specific functions should the WhatsApp integration serve &mdash; content delivery, reinforcement prompts, community discussion, progress nudges, or something else?</label>
+      <textarea name="q5_3"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">5.4</span> For the church edition (if prioritized): the proposal includes optional in-person small groups after each module, led by a church volunteer with a JP-provided leader guide. How important is this component, and do church partners currently have the capacity to run it?</label>
+      <textarea name="q5_4"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">5.5</span> How should the program handle participants who stop progressing or disengage partway through?</label>
+      <textarea name="q5_5"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">5.6</span> What is the ideal length for a single learning session? The video segments are planned at 2&ndash;3 minutes each. Should a complete module session (video + reflection + application) aim for 15 minutes, 30 minutes, or something else?</label>
+      <textarea name="q5_6"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Section 6: Assessment, Completion, and Credentials -->
+<div class="section" data-section="6">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">6</div>
+    <h2>Assessment, Completion, and Credentials</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="context-box">
+      <strong>Context:</strong> The current plan includes light knowledge checks (formative, not graded), the interactive reflection instruments, and the branching scenarios as the primary assessment tools. Participants who complete all modules earn a SHINE Certificate of Completion. Formal certification, credential verification, and delayed follow-up assessment are not in the current scope but could be added later.
+    </div>
+    <div class="question">
+      <label><span class="qnum">6.1</span> Is the SHINE Certificate of Completion sufficient for your needs, or do you need something with more weight &mdash; a formal certification, a verifiable credential, or a third-party-recognized standard?</label>
+      <textarea name="q6_1"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">6.2</span> For the Healthcare Academy on-ramp: does AdventHealth require documented test scores, or just proof of completion? What level of rigor is needed?</label>
+      <textarea name="q6_2"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">6.3</span> Should assessment look different across audience paths? For example, should the Vermeer path be lighter-touch than the Healthcare Academy path?</label>
+      <textarea name="q6_3"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">6.4</span> How should program effectiveness be measured at the organizational level? What data or metrics would demonstrate that the program is working?</label>
+      <textarea name="q6_4"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">6.5</span> The branching scenarios are designed to measure perspective-taking ability &mdash; the gap between what a participant thought they were doing and how it actually landed. Is this a metric you would want to track and report on?</label>
+      <textarea name="q6_5"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Section 7: Technology -->
+<div class="section" data-section="7">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">7</div>
+    <h2>Technology and Platform</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="context-box">
+      <strong>Context:</strong> The program will be delivered as a Progressive Web App (PWA) with offline capability, plus dedicated mobile apps for Android and Apple and a web application for e-course delivery. LMS content will be developed for integration into JP&rsquo;s learning management system. WhatsApp integration is planned for the Nigeria path.
+    </div>
+    <div class="question">
+      <label><span class="qnum">7.1</span> Earlier planning referenced Docebo as the LMS. Is Docebo still the platform of record, or is a different LMS now in use or under consideration?</label>
+      <textarea name="q7_1"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">7.2</span> What LMS integration capabilities are most important &mdash; completion tracking, test score reporting, single sign-on, enrollment management, or something else?</label>
+      <textarea name="q7_2"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">7.3</span> What devices do participants in your audience path primarily use to access content? (Smartphones, tablets, laptops, shared computers?)</label>
+      <textarea name="q7_3"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">7.4</span> For Nigeria: what are the typical internet connectivity conditions? How critical is offline capability for the participants you serve?</label>
+      <textarea name="q7_4"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">7.5</span> Are there data privacy, security, or compliance requirements the platform must meet for your organization?</label>
+      <textarea name="q7_5"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Section 8: Existing Materials and Resources -->
+<div class="section" data-section="8">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">8</div>
+    <h2>Existing Materials and Resources</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="context-box">
+      <strong>Context:</strong> There are existing SHINE materials in active use: a workbook and video package in Nigeria, the SHINE book itself, and JP&rsquo;s ShineWorks and <em>Shine: Next Level Leadership</em> strategy work. Before building new material, understanding what already exists and how it performs is essential. A key question is whether existing materials work on their own or depend on a specific facilitator to bring them to life.
+    </div>
+    <div class="question">
+      <label><span class="qnum">8.1</span> What SHINE-related materials do you currently have in use? (Workbooks, videos, facilitator guides, presentation decks, handouts, etc.) Please describe their current condition and how they are being used.</label>
+      <textarea name="q8_1"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">8.2</span> For the Nigeria materials specifically: does the existing workbook and video content work well on its own, or does it depend on the current facilitator being in the room to bring it to life? (This distinction determines whether the job is primarily distribution and packaging, or whether the instructional content itself needs to be reworked.)</label>
+      <textarea name="q8_2"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">8.3</span> What testimony video footage has been or is being captured? (Nigerian cohort testimonies, teaching segments, etc.) What additional footage do you plan to produce?</label>
+      <textarea name="q8_3"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">8.4</span> Are there legal, intellectual property, or licensing considerations related to the SHINE book content, the existing materials, or any partner contributions that we need to be aware of?</label>
+      <textarea name="q8_4"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Section 9: Organizational and Stakeholder -->
+<div class="section" data-section="9">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">9</div>
+    <h2>Organizational and Stakeholder Alignment</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="question">
+      <label><span class="qnum">9.1</span> Who should be involved in reviewing and approving program content as it is developed? What is the approval process for each audience path?</label>
+      <textarea name="q9_1"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">9.2</span> What internal resources &mdash; staff time, subject matter expertise, facilities, or existing technology &mdash; are available to support program development?</label>
+      <textarea name="q9_2"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">9.3</span> What branding, style, or communication guidelines should the program follow? Should it carry the SHINE name, the ShineWorks name, or something else?</label>
+      <textarea name="q9_3"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">9.4</span> What are the budget considerations or constraints for your audience path, beyond the initial development engagement? (Ongoing hosting, content updates, facilitator training, etc.)</label>
+      <textarea name="q9_4"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Section 10: Implementation and Launch -->
+<div class="section" data-section="10">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">10</div>
+    <h2>Implementation and Launch</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="context-box">
+      <strong>Context:</strong> The development phase runs January 11 through July 15, 2027, with incremental content releases for review and testing. The program is designed so that additional audience paths or editions can be added later without reworking the core curriculum.
+    </div>
+    <div class="question">
+      <label><span class="qnum">10.1</span> Should the three audience paths launch simultaneously, or should one path go first as a pilot? If phased, which should lead?</label>
+      <textarea name="q10_1"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">10.2</span> What does a successful pilot look like for your audience path? How many participants, over what timeframe, with what outcomes?</label>
+      <textarea name="q10_2"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">10.3</span> What training or onboarding is needed for the people who will support the program &mdash; facilitators, mentors, administrators, or church leaders?</label>
+      <textarea name="q10_3"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">10.4</span> What is the long-term plan for maintaining and expanding program content after the initial development is complete? Who owns that responsibility?</label>
+      <textarea name="q10_4"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">10.5</span> Are there future audience paths or use cases &mdash; a church business groups edition, a high school version, additional countries or organizations &mdash; that should inform the initial architecture even if they are not built in this phase?</label>
+      <textarea name="q10_5"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Section 11: Final Priorities -->
+<div class="section" data-section="11">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="num">11</div>
+    <h2>Final Priorities</h2>
+    <div class="toggle">&#9660;</div>
+  </div>
+  <div class="section-body">
+    <div class="question">
+      <label><span class="qnum">11.1</span> If you had to name the three most important outcomes for the SHINE program, what would they be?</label>
+      <textarea name="q11_1"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">11.2</span> What are the biggest risks or challenges you foresee in developing and launching this program?</label>
+      <textarea name="q11_2"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">11.3</span> What would make you confident that the Discovery phase has been successful?</label>
+      <textarea name="q11_3"></textarea>
+    </div>
+    <div class="question">
+      <label><span class="qnum">11.4</span> Is there anything else you would like us to know as we begin this engagement?</label>
+      <textarea name="q11_4"></textarea>
+    </div>
+  </div>
+</div>
+
+</form>
+
+<div class="actions">
+  <p>When you've completed the questionnaire, download your responses or copy them to your clipboard.</p>
+  <div class="btn-row">
+    <button type="button" class="btn btn-primary" onclick="downloadResponses()">&#11015; Download Responses</button>
+    <button type="button" class="btn btn-secondary" onclick="copyResponses()">&#128203; Copy to Clipboard</button>
+    <button type="button" class="btn btn-outline" onclick="saveProgress()">&#128190; Save Progress</button>
+  </div>
+  <p style="margin-top:0.75rem; font-size:0.82rem;">Progress is auto-saved in your browser. Use <strong>Save Progress</strong> to save manually.</p>
+</div>
+
+</main>
+
+<footer>
+  <p>SHINE Program Discovery Questionnaire &copy; 2026 Jobs Partnership.<br>
+  Questions? Contact Hap Aziz.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const form = document.getElementById('questionnaireForm');
+  const textareas = form.querySelectorAll('textarea');
+  const totalQ = textareas.length;
+
+  function updateProgress() {
+    let answered = 0;
+    textareas.forEach(ta => {
+      if (ta.value.trim().length > 0) { answered++; ta.classList.add('answered'); }
+      else { ta.classList.remove('answered'); }
+    });
+    const pct = totalQ > 0 ? Math.round((answered / totalQ) * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = answered + ' / ' + totalQ;
+  }
+
+  textareas.forEach(ta => { ta.addEventListener('input', () => { updateProgress(); debouncedSave(); }); });
+  form.querySelectorAll('input[type="text"], input[type="email"]').forEach(inp => { inp.addEventListener('input', debouncedSave); });
+
+  function toggleSection(header) {
+    header.nextElementSibling.classList.toggle('hidden');
+    header.classList.toggle('collapsed');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function buildOutput() {
+    const lines = [];
+    lines.push('SHINE PROGRAM DISCOVERY QUESTIONNAIRE');
+    lines.push('Jobs Partnership — Discovery Phase, December 2026');
+    lines.push('='.repeat(55));
+    lines.push('');
+
+    const rName = form.querySelector('[name="resp_name"]').value.trim();
+    const rTitle = form.querySelector('[name="resp_title"]').value.trim();
+    const rOrg = form.querySelector('[name="resp_org"]').value.trim();
+    const rEmail = form.querySelector('[name="resp_email"]').value.trim();
+    const rDate = form.querySelector('[name="resp_date"]').value.trim();
+
+    lines.push('RESPONDENT INFORMATION');
+    lines.push('-'.repeat(30));
+    lines.push('Name:         ' + (rName || '(not provided)'));
+    lines.push('Title/Role:   ' + (rTitle || '(not provided)'));
+    lines.push('Organization: ' + (rOrg || '(not provided)'));
+    lines.push('Email:        ' + (rEmail || '(not provided)'));
+    lines.push('Date:         ' + (rDate || '(not provided)'));
+    lines.push('');
+
+    const sections = [
+      { num: 1, title: 'RESPONDENT INFORMATION (continued)', ids: ['q1_1'] },
+      { num: 2, title: 'PROGRAM VISION AND PURPOSE', ids: ['q2_1','q2_2','q2_3','q2_4','q2_5','q2_6'] },
+      { num: 3, title: 'AUDIENCES AND PATHS', ids: ['q3_1','q3_2','q3_3','q3_4','q3_5','q3_6','q3_7','q3_8','q3_9','q3_10','q3_11','q3_12','q3_13','q3_14'] },
+      { num: 4, title: 'CURRICULUM AND CONTENT', ids: ['q4_1','q4_2','q4_3','q4_4','q4_5','q4_6','q4_7'] },
+      { num: 5, title: 'LEARNING EXPERIENCE AND DELIVERY', ids: ['q5_1','q5_2','q5_3','q5_4','q5_5','q5_6'] },
+      { num: 6, title: 'ASSESSMENT, COMPLETION, AND CREDENTIALS', ids: ['q6_1','q6_2','q6_3','q6_4','q6_5'] },
+      { num: 7, title: 'TECHNOLOGY AND PLATFORM', ids: ['q7_1','q7_2','q7_3','q7_4','q7_5'] },
+      { num: 8, title: 'EXISTING MATERIALS AND RESOURCES', ids: ['q8_1','q8_2','q8_3','q8_4'] },
+      { num: 9, title: 'ORGANIZATIONAL AND STAKEHOLDER ALIGNMENT', ids: ['q9_1','q9_2','q9_3','q9_4'] },
+      { num: 10, title: 'IMPLEMENTATION AND LAUNCH', ids: ['q10_1','q10_2','q10_3','q10_4','q10_5'] },
+      { num: 11, title: 'FINAL PRIORITIES', ids: ['q11_1','q11_2','q11_3','q11_4'] },
+    ];
+
+    sections.forEach(sec => {
+      lines.push(sec.title);
+      lines.push('-'.repeat(30));
+      sec.ids.forEach(id => {
+        const el = form.querySelector('[name="' + id + '"]');
+        if (!el) return;
+        const label = el.closest('.question').querySelector('label').textContent.trim();
+        const val = el.value.trim() || '(no response)';
+        lines.push('');
+        lines.push(label);
+        lines.push(val);
+      });
+      lines.push('');
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  function downloadResponses() {
+    const text = buildOutput();
+    const rName = form.querySelector('[name="resp_name"]').value.trim().replace(/\s+/g, '_') || 'Respondent';
+    const filename = 'SHINE_Discovery_Questionnaire_' + rName + '.txt';
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+    showToast('Downloaded ' + filename);
+  }
+
+  async function copyResponses() {
+    const text = buildOutput();
+    try { await navigator.clipboard.writeText(text); showToast('Copied to clipboard'); }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta); showToast('Copied to clipboard');
+    }
+  }
+
+  const STORAGE_KEY = 'shine_questionnaire_v2';
+
+  function saveProgress() {
+    const data = {};
+    form.querySelectorAll('textarea, input[type="text"], input[type="email"]').forEach(el => {
+      if (el.name && el.value) data[el.name] = el.value;
+    });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); showToast('Progress saved'); }
+    catch(e) { showToast('Could not save — storage unavailable'); }
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      Object.keys(data).forEach(name => {
+        const el = form.querySelector('[name="' + name + '"]');
+        if (el) el.value = data[name];
+      });
+      updateProgress();
+    } catch(e) {}
+  }
+
+  let saveTimer;
+  function debouncedSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const data = {};
+      form.querySelectorAll('textarea, input[type="text"], input[type="email"]').forEach(el => {
+        if (el.name && el.value) data[el.name] = el.value;
+      });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+    }, 1500);
+  }
+
+  loadProgress();
+  updateProgress();
+</script>
+
+</body>
+</html>
