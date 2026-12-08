@@ -603,13 +603,18 @@
 </form>
 
 <div class="actions">
-  <p>When you've completed the questionnaire, download your responses or copy them to your clipboard.</p>
+  <p>When you've completed the questionnaire, click <strong>Submit Responses</strong> to send your answers.</p>
   <div class="btn-row">
-    <button type="button" class="btn btn-primary" onclick="downloadResponses()">&#11015; Download Responses</button>
-    <button type="button" class="btn btn-secondary" onclick="copyResponses()">&#128203; Copy to Clipboard</button>
-    <button type="button" class="btn btn-outline" onclick="saveProgress()">&#128190; Save Progress</button>
+    <button type="button" class="btn btn-primary" id="submitBtn" onclick="submitResponses()">&#10148; Submit Responses</button>
   </div>
-  <p style="margin-top:0.75rem; font-size:0.82rem;">Progress is auto-saved in your browser. Use <strong>Save Progress</strong> to save manually.</p>
+  <div id="submitStatus" style="margin-top:1rem; font-size:0.9rem; display:none;"></div>
+  <hr style="margin:1.25rem 0; border:none; border-top:1px solid var(--border);">
+  <p style="font-size:0.82rem; color:var(--text-light);">You can also save a personal copy:</p>
+  <div class="btn-row" style="margin-top:0.5rem;">
+    <button type="button" class="btn btn-outline" onclick="downloadResponses()" style="font-size:0.85rem; padding:0.5rem 1rem;">&#11015; Download Copy</button>
+    <button type="button" class="btn btn-outline" onclick="copyResponses()" style="font-size:0.85rem; padding:0.5rem 1rem;">&#128203; Copy to Clipboard</button>
+  </div>
+  <p style="margin-top:0.75rem; font-size:0.82rem;">Progress is auto-saved in your browser as you work.</p>
 </div>
 
 </main>
@@ -763,6 +768,69 @@
       });
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
     }, 1500);
+  }
+
+  // === GOOGLE SHEETS SUBMISSION ===
+  // Replace this URL with your deployed Google Apps Script URL
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwo06LMHQzf-qwrG2zk95WZLUHuLXz03E7jTzE8jraYRO8cZy6Yg9_f-jPZwb_LGcANeA/exec';
+
+  async function submitResponses() {
+    const btn = document.getElementById('submitBtn');
+    const status = document.getElementById('submitStatus');
+
+    if (SCRIPT_URL === 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      status.style.display = 'block';
+      status.style.color = '#c0392b';
+      status.textContent = 'Submission is not yet configured. Please contact the questionnaire administrator.';
+      return;
+    }
+
+    // Collect all form data
+    const data = {};
+    form.querySelectorAll('textarea, input[type="text"], input[type="email"]').forEach(el => {
+      if (el.name) data[el.name] = el.value.trim();
+    });
+
+    // Check that at least the name is filled
+    if (!data.resp_name) {
+      status.style.display = 'block';
+      status.style.color = '#c0392b';
+      status.textContent = 'Please enter your name in Section 1 before submitting.';
+      return;
+    }
+
+    // Add timestamp
+    data._timestamp = new Date().toISOString();
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+    status.style.display = 'block';
+    status.style.color = 'var(--text-light)';
+    status.textContent = 'Sending your responses...';
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      // no-cors means we can't read the response, but if it didn't throw, it was sent
+      status.style.color = 'var(--success)';
+      status.innerHTML = '&#10004; <strong>Responses submitted successfully!</strong> Thank you for completing the questionnaire.';
+      btn.textContent = '✓ Submitted';
+      btn.style.background = 'var(--success)';
+
+      // Clear localStorage after successful submit
+      try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+
+    } catch (err) {
+      status.style.color = '#c0392b';
+      status.textContent = 'Submission failed. Please try again, or use the Download button below and email your responses.';
+      btn.disabled = false;
+      btn.textContent = '⏵ Submit Responses';
+    }
   }
 
   loadProgress();
